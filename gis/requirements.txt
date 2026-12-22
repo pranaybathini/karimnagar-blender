@@ -1,0 +1,2 @@
+osmnx==2.0.6
+rasterio==1.4.3

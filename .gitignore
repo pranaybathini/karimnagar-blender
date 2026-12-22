@@ -1,0 +1,11 @@
+cache/
+/renders/*
+!/renders/Karimnagar-Reel-English.mp4
+!/renders/Karimnagar-Reel-Telugu.mp4
+.claude/
+.env
+.env.*
+*.blend*
+__pycache__/
+.venv/
+.DS_Store
