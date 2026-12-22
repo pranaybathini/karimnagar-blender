@@ -85,4 +85,4 @@ Created by Pranay Bathini. The landmarks are artistic interpretations. Map featu
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License.
 - Instrument sounds from GeneralUser GS by S. Christian Collins.
 
-This repository does not yet include a license for the original code or films.
+The source code and documentation are available under the [MIT License](LICENSE). The rendered films are excluded from this license. Third-party materials retain their respective licenses.
