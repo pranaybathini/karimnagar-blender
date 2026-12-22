@@ -1,37 +1,88 @@
-# KARIMNAGAR • The Land of Manair
+# Karimnagar in Blender
 
-A miniature tour of Karimnagar built in Blender. Watch the 72-second vertical reel in [English](renders/Karimnagar-Reel-English.mp4) or [Telugu](renders/Karimnagar-Reel-Telugu.mp4). Download the MP4 if GitHub does not show a preview.
+A 72-second animated tour of Karimnagar, Telangana, from Elgandal Fort to the Manair Cable Bridge. Python scripts build a miniature city in Blender using OpenStreetMap roads and waterways. The two editions share the same animation and score, with location titles in English or Telugu.
 
-See the [GIS notes](gis/README.md). The commands below reproduce the six-second bridge study. The full reel scripts are in `production/shots/`.
+**[Watch in English](renders/Karimnagar-Reel-English.mp4) · [తెలుగులో చూడండి](renders/Karimnagar-Reel-Telugu.mp4)**
 
-## Reproduce the bridge proof
+Each MP4 is about 69 MiB, with vertical 1080 × 1920 video at 24 fps and AAC audio. If GitHub skips the preview, select **Download raw file**.
 
-Tested with Blender 5.3.0 (bundled Python), FFmpeg 9.1 with libx264, Python 3.9.6 (standard library), macOS arm64. Run from this directory with blender and ffmpeg on PATH. GIS dependencies are isolated in gis/requirements.txt. The optical study runs offline.
+## Quick start
+
+Render a single frame of the bridge to check your setup. This standalone scene runs offline and needs no map data or SoundFont.
+
+The commands below were tested on Apple silicon with Blender 5.3.0. Make sure `blender` is on your shell's `PATH`.
+
+```sh
+git clone https://github.com/pranaybathini/karimnagar-blender.git
+cd karimnagar-blender
+./run.sh cycles 640 8 1 1 1
+```
+
+Open `cache/Manair.blend` in Blender to inspect the scene. The first frame is saved as `renders/<revision>-cycles-640-8/0001.png`, where the revision is a hash of the scene scripts. Save manual edits under a different filename because the next build can replace the cached scene.
+
+### Render the six-second bridge clip
+
+Install Python 3 and FFmpeg with libx264 and AAC support, then run these commands from the repository root.
 
 ```sh
 ./run.sh cycles 640 8 1 144 1
-./run.sh cycles 1920 48 144 144 1
 ./assemble.sh
 ```
 
-Arguments are engine, pixel width, samples, first frame, last inclusive frame and stride. Use widths divisible by 32. The build script saves cache/Manair.blend with frame 136 active. Scrub frames 1–144 in camera view. The wrapper reuses that file while the production Python hash matches. Save manual changes under a separate name before changing code. Frames live in renders/<hash>-<engine>-<width>-<samples>. Existing PNGs are skipped and interrupted temporary writes are replaced. Run one writer per output directory. To invalidate a frame move it out of its folder. Timing CSV columns are frame, engine, width, samples, wall seconds and macOS process peak RSS in bytes. The assembly script checks all preview frames, synthesizes Drive.wav and encodes Manair.mp4. No generative footage, commercial samples or downloaded textures.
+The renderer skips completed frames. The assembly script expects all 144 frames at the settings above, generates the soundtrack, and writes `renders/Manair.mp4`.
 
-## Render gate
+For custom previews, the arguments are `./run.sh ENGINE WIDTH SAMPLES FIRST LAST STEP`. Choose `cycles` or `eevee`, use a width divisible by 32, and include the last frame in the range. Eevee requires a compatible GPU.
 
-For an interactive Mac session with GPU access compare these on the same frames, recording image quality and time. CPU and Metal share the cycles output name so use a fresh sample count or move previous benchmarks aside. Check the printed device selection. Eevee requires an available GPU and separate reflection tuning.
+## Rebuild the full tour
+
+The full pipeline targets macOS. It uses Metal for rendering and Swift with AppKit for titles. Install the Xcode command line tools, Python 3.11, FFmpeg and FFprobe. The title cards use Didot, Avenir Next and Telugu Sangam MN.
+
+1. Run the quick start above to build the bridge scene.
+2. Download the [GeneralUser GS SoundFont](https://schristiancollins.com/generaluser.php) and save the extracted file as `cache/sf/GeneralUser-GS.sf2`. Create the `cache/sf` directory if needed.
+3. Set up the score generator and fetch the city map from OpenStreetMap via Overpass.
+
+   ```sh
+   python3.11 -m venv cache/audioenv
+   cache/audioenv/bin/python -m pip install numpy==2.4.6 tinysoundfont==0.3.7
+   mkdir -p gis/cache
+   python3 gis/fetch_map.py
+   ```
+
+4. Check that `gis/cache/roads.json` and `gis/cache/water.json` exist. If a request timed out, rerun the fetch command. It skips completed downloads.
+5. Run the full render. Allow several gigabytes for intermediate frames. **This replaces both MP4s linked above.**
+
+   ```sh
+   bash production/shots/render_map.sh
+   ```
+
+The script renders 1,728 frames to `renders/map/` and writes progress to `cache/map-full.log`. Rerun it to resume an interrupted render. After changing the scene or map data, move the old frame directory aside so the renderer picks up your changes.
+
+To update titles or music with the existing frames, run just the assembly step for the edition you need.
 
 ```sh
-./run.sh eevee 960 32 36 144 54
-./run.sh cycles 960 32 36 144 54
+bash production/shots/assemble_reel.sh en
+bash production/shots/assemble_reel.sh te
 ```
 
-Before a final sequence, review actual photographs, load the GIS crop, check wire aliasing and specular stability in motion, and test a short native-resolution run. A 72 s cut uses 1,728 frames. Estimate time using representative shots at target resolution and sample count. Keep sufficient disk space for all PNGs. Do not infer 4K throughput from a single preview.
+## Where to make changes
 
-## Scene conventions
+| Area | Files |
+| --- | --- |
+| City layout, landmarks and camera path | [Map animation](production/shots/mapfilm.py) and [landmark models](production/shots/reel.py) |
+| Bridge geometry and materials | [Scene builder](production/build.py), [geometry helpers](production/model.py) and [surfaces](production/surface.py) |
+| English and Telugu captions | [Title cards](production/shots/titles.swift) and [timing](production/shots/assemble_reel.sh) |
+| Music | [Tour score](audio/reel_score.py) and [bridge score](audio/score.py) |
+| Geographic data | [Map queries](gis/fetch_map.py) and [GIS notes](gis/README.md) |
 
-Metres. Local X follows the road, Y spans the deck and Z is up. Origin at midspan roadway. The shot uses local coordinates without a GIS transform. The two pylon rigs share structure dimensions, with a 14-frame delay. Clockwork and silver inlay belong to the miniature. The water level, bank relief, lamps, pier details and cable attachment scheme are design studies. Model dimensions and procedural materials live in production/build.py and surface.py. Shared topology, keyed transforms and ring creation are in model.py. Camera and light rig live in camera.py. Render policy lives in render.py. The cue in audio/score.py uses synthesized plucked tones, beating sustained partials, pitch-swept drums and ratchet clicks. No claim of an authentic recorded regional ensemble.
+## Contributing
 
-## Credits
+For visual changes, include a before-and-after frame with the frame number and render settings in your pull request. For place names or geographic corrections, link the source you used. Keep generated frames, caches and unrelated video exports out of commits.
 
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the ODbL.
-- Instrument sounds: GeneralUser GS by S. Christian Collins.
+## Credits and licensing
+
+Created by Pranay Bathini. The landmarks are artistic interpretations. Map features may change as OpenStreetMap is updated.
+
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License.
+- Instrument sounds from GeneralUser GS by S. Christian Collins.
+
+This repository does not yet include a license for the original code or films.
