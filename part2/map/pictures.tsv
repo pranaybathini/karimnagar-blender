@@ -1,0 +1,5 @@
+d00	https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:3857&bbox=8783107.8,2035207.7,8827635.6,2077383.6&width=4096&height=3880&format=image/jpeg
+d10	https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:3857&bbox=8827635.6,2035207.7,8872163.4,2077383.6&width=4096&height=3880&format=image/jpeg
+d01	https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:3857&bbox=8783107.8,2077383.6,8827635.6,2119647.4&width=4096&height=3888&format=image/jpeg
+d11	https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:3857&bbox=8827635.6,2077383.6,8872163.4,2119647.4&width=4096&height=3888&format=image/jpeg
+far	https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:3857&bbox=8604996.6,1874311.9,9050274.6,2284881.1&width=4096&height=3777&format=image/jpeg
